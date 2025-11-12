@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Plot Value Predictor</title>
+
+    <!-- Bootstrap 5 CSS (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">PlotValue.ai</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="container my-5">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h4 class="card-title">Enter Plot Details</h4>
+              <form id="predict-form">
+  <div class="mb-3">
+    <label class="form-label">Locality</label>
+    <input type="text" class="form-control" id="locality" placeholder="e.g., Anna Nagar" required>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Latitude</label>
+      <input type="number" step="0.0001" class="form-control" id="lat" value="13.0827">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Longitude</label>
+      <input type="number" step="0.0001" class="form-control" id="lon" value="80.2707">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Year</label>
+      <input type="number" class="form-control" id="year" placeholder="2025">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Plot Area (sqft)</label>
+      <input type="number" class="form-control" id="plot_area_sqft" value="1200" required>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Price per sqft (₹)</label>
+      <input type="number" class="form-control" id="price_per_sqft" value="6000">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Distance to Main Road (m)</label>
+      <input type="number" class="form-control" id="distance_to_main_road_m" value="100">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Nearest School (m)</label>
+      <input type="number" class="form-control" id="nearest_school_m" value="300">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Nearest Bus Stop (m)</label>
+      <input type="number" class="form-control" id="nearest_bus_stop_m" value="150">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Nearest Railway (km)</label>
+      <input type="number" step="0.1" class="form-control" id="nearest_railway_km" value="1.5">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Nearest Metro (km)</label>
+      <input type="number" step="0.1" class="form-control" id="nearest_metro_km" value="0.8">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Nearest Hospital (m)</label>
+      <input type="number" class="form-control" id="nearest_hospital_m" value="500">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Amenities Count</label>
+      <input type="number" class="form-control" id="amenities_count" value="5">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Infrastructure Score (1–10)</label>
+      <input type="number" step="0.1" class="form-control" id="infrastructure_score" value="8.0">
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Crime Index (1–10)</label>
+      <input type="number" step="0.1" class="form-control" id="crime_index" value="3.0">
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Predict</button>
+    <button type="button" id="reset-btn" class="btn btn-outline-secondary">Reset</button>
+  </div>
+</form>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h4 class="card-title">Prediction</h4>
+
+              <div id="result-card" class="d-none">
+                <h5>Estimated Current Value</h5>
+                <div class="display-6" id="pred-value">₹ 0</div>
+
+                <hr>
+                <h6>Projected values</h6>
+                <ul id="projections-list"></ul>
+
+                <canvas id="proj-chart" height="150"></canvas>
+              </div>
+
+              <div id="loading" class="text-center py-4">
+                <div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>
+                <div class="mt-2">No prediction yet — enter details and click Predict</div>
+              </div>
+
+              <div id="error" class="alert alert-danger d-none"></div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>
